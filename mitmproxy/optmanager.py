@@ -477,6 +477,33 @@ class OptManager:
         else:
             raise ValueError(f"Unsupported option type: {o.typespec}")
 
+    def dump_defaults(self, out: TextIO) -> None:
+        """Write an annotated YAML file with all option defaults."""
+        dump_defaults(self, out)
+
+    def dump_dicts(self, keys: Iterable[str] | None = None) -> dict:
+        """Return current values and metadata for the selected options, or all options."""
+        return dump_dicts(self, keys)
+
+    def load(self, text: str, cwd: Path | str | None = None) -> None:
+        """Load YAML options, resolving relative script paths against cwd if provided."""
+        load(self, text, cwd)
+
+    def load_paths(self, *paths: Path | str) -> None:
+        """Load existing configuration files in order, with later values taking precedence."""
+        load_paths(self, *paths)
+
+    def serialize(self, file: TextIO, text: str, defaults: bool = False) -> None:
+        """Write updated YAML, preserving known options in text and including changed values.
+
+        If defaults is True, include all options.
+        """
+        serialize(self, file, text, defaults)
+
+    def save(self, path: Path | str, defaults: bool = False) -> None:
+        """Save options to a YAML file, updating existing configuration if present."""
+        save(self, path, defaults)
+
 
 def dump_defaults(opts, out: TextIO):
     """

@@ -383,6 +383,47 @@ def test_dump_dicts():
     assert optmanager.dump_dicts(o, ["http2", "listen_port"])
 
 
+def test_dump_methods():
+    opts = TD()
+    opts.one = "changed"
+
+    buf = io.StringIO()
+    opts.dump_defaults(buf)
+    assert "one: done" in buf.getvalue()
+    assert "two: dtwo" in buf.getvalue()
+
+    assert opts.dump_dicts().keys() == {"one", "two"}
+    selected = opts.dump_dicts(keys=["one"])
+    assert selected.keys() == {"one"}
+    assert selected["one"]["default"] == "done"
+    assert selected["one"]["value"] == "changed"
+
+
+def test_config_methods(tmp_path):
+    opts = TD()
+    opts.load("one: changed")
+    assert opts.one == "changed"
+
+    buf = io.StringIO()
+    opts.serialize(buf, "two: existing\nunknown: removed\n")
+    restored = TD()
+    restored.load(buf.getvalue())
+    assert restored.one == "changed"
+    assert restored.two == "existing"
+    assert not restored.deferred
+
+    first = tmp_path / "first.yaml"
+    second = tmp_path / "second.yaml"
+    opts.save(first, defaults=True)
+    assert "two: dtwo" in first.read_text(encoding="utf8")
+    restored.one = "done"
+    restored.save(second)
+    loaded = TD()
+    loaded.load_paths(first, str(second))
+    assert loaded.one == "changed"
+    assert loaded.two == "existing"
+
+
 class TTypes(optmanager.OptManager):
     def __init__(self):
         super().__init__()
